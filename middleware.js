@@ -33,7 +33,7 @@ export async function middleware(request) {
     return NextResponse.next();
   }
 
-  const newURL = `http://service.prerender.io/${request.url}`;
+  const newURL = `https://service.prerender.io/${request.url}`;
   // Forward only an allowlist. Copying every inbound header lets a caller inject
   // Prerender's own control headers - e.g. X-Prerender-Url makes the service
   // render an attacker-chosen URL on your token (open proxy / SSRF). Never
