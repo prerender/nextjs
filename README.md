@@ -13,7 +13,7 @@ Use `proxy.ts` for modern Next.js projects. Use `middleware.js` if you are on an
 
 ## Setup
 
-1. Copy the appropriate file to the root of your Next.js project as `middleware.ts` (or `middleware.js`)
+1. Copy the appropriate file to the root of your Next.js project and keep its name (`proxy.ts` or `middleware.js`). If your `app` or `pages` folder is inside `src`, put the file in `src` instead
 2. Set the following environment variable:
 
 | Variable | Description |
