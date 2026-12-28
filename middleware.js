@@ -26,10 +26,17 @@ export async function middleware(request) {
 
   const isBot = userAgent && bots.some((bot) => userAgent.toLowerCase().includes(bot));
   const isPrerender = request.headers.get("X-Prerender");
-  const pathname = new URL(request.url).pathname;
+  const { pathname, search } = new URL(request.url);
   const extension = pathname.slice(((pathname.lastIndexOf(".") - 1) >>> 0) + 1).toLowerCase();
 
-  if (isPrerender || !isBot || (extension.length && IGNORE_EXTENSIONS.includes(extension))) {
+  // Next.js serves some images without a file extension: the optimizer (/_next/image)
+  // and generated icons and link previews, which it links to with a content hash
+  // (/blog/post/opengraph-image?c6d9755064864415). Bots need the image, not a page.
+  const isNextImage =
+    /\/_next\/image\/?$/.test(pathname) ||
+    (/\/(icon|apple-icon|opengraph-image|twitter-image)/.test(pathname) && /^\?[0-9a-f]{8,}=?$/.test(search));
+
+  if (isPrerender || !isBot || isNextImage || (extension.length && IGNORE_EXTENSIONS.includes(extension))) {
     return NextResponse.next();
   }
 

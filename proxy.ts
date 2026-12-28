@@ -26,12 +26,19 @@ export async function proxy(request: NextRequest) {
 
   const isBot = !!userAgent && bots.some((bot) => userAgent.toLowerCase().includes(bot.toLowerCase()));
   const isPrerender = request.headers.get("X-Prerender");
-  const pathname = new URL(request.url).pathname;
+  const { pathname, search } = new URL(request.url);
   // `extension` already includes the leading dot (e.g. ".woff2"), or "" for dotless paths.
   const extension = pathname.slice(((pathname.lastIndexOf(".") - 1) >>> 0) + 1).toLowerCase();
   const hasExtension = extension.length > 0;
 
-  if (isPrerender || !isBot || (hasExtension && IGNORE_EXTENSIONS.includes(extension))) {
+  // Next.js serves some images without a file extension: the optimizer (/_next/image)
+  // and generated icons and link previews, which it links to with a content hash
+  // (/blog/post/opengraph-image?c6d9755064864415). Bots need the image, not a page.
+  const isNextImage =
+    /\/_next\/image\/?$/.test(pathname) ||
+    (/\/(icon|apple-icon|opengraph-image|twitter-image)/.test(pathname) && /^\?[0-9a-f]{8,}=?$/.test(search));
+
+  if (isPrerender || !isBot || isNextImage || (hasExtension && IGNORE_EXTENSIONS.includes(extension))) {
     return NextResponse.next();
   }
 
